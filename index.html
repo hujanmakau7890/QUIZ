@@ -5,11 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Papan Partisipasi & Antrean Bertanya</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<!-- Engine Barcode QR SVG (Local + CDN fallback) -->
-<script src="qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<!-- Supabase JS Client -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,26 +33,23 @@ tailwind.config = { theme: { extend: {
 </head>
 <body class="bg-paper text-ink font-sans min-h-screen">
 
-<!-- ================= TAMPILAN INSTRUKTUR / PANITIA ================= -->
+<!-- ================= HEADER INSTRUKTUR ================= -->
 <header id="hd" class="sticky top-0 z-20 bg-paper/95 backdrop-blur border-b border-ink/10 shadow-xs">
   <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5 cursor-pointer" onclick="backToTopSession()">
+    <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.scrollTo({top:0,behavior:'smooth'})">
       <div class="w-10 h-10 rounded-2xl bg-sun/40 text-ink flex items-center justify-center font-bold text-xl shadow-sm">🎓</div>
       <div>
         <h1 class="font-display font-extrabold text-xl md:text-2xl text-ink tracking-tight">Papan Partisipasi</h1>
         <p class="text-xs text-ink/50 hidden sm:block">Live Hand-Raise & Antrean Tanya Jawab</p>
       </div>
     </div>
-    
-    <div class="flex items-center gap-2.5">
-      <button onclick="openModal()" class="px-5 py-2.5 rounded-xl bg-sun font-bold text-ink text-sm shadow hover:brightness-95 transition-all flex items-center gap-1.5">
-        <span class="text-base font-extrabold">+</span> Buat Sesi Baru
-      </button>
-    </div>
+    <button onclick="openModal()" class="px-5 py-2.5 rounded-xl bg-sun font-bold text-ink text-sm shadow hover:brightness-95 transition-all flex items-center gap-1.5">
+      <span class="text-base font-extrabold">+</span> Buat Sesi Baru
+    </button>
   </div>
 </header>
 
-<!-- Modal Buat Sesi Baru -->
+<!-- Modal Buat Sesi -->
 <div id="newSessionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm">
   <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-ink/10 space-y-4">
     <div class="flex items-center justify-between">
@@ -67,45 +60,33 @@ tailwind.config = { theme: { extend: {
           <p class="text-xs text-ink/60">Tentukan topik atau nama materi pelatihan</p>
         </div>
       </div>
-      <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-ink/5 hover:bg-ink/10 flex items-center justify-center text-ink/60 text-lg transition-colors">✕</button>
+      <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-ink/5 hover:bg-ink/10 flex items-center justify-center text-ink/60 text-lg">✕</button>
     </div>
-
     <div>
       <label for="sessionNameInput" class="block text-sm font-semibold text-ink mb-1.5">Nama Kelas / Topik Pelatihan:</label>
       <input id="sessionNameInput" type="text" placeholder="Contoh: LDP - Kepemimpinan Maritim"
         class="w-full bg-paper border border-ink/15 rounded-xl px-4 py-3 text-base text-ink font-medium focus:border-sky focus:bg-white focus:outline-none transition-all">
       <p id="sessionNameErr" class="hidden text-xs text-coral font-medium mt-1.5">Nama kelas tidak boleh kosong!</p>
     </div>
-
     <div class="flex gap-2.5 pt-2">
-      <button onclick="submitNewSession()" class="flex-1 py-3 px-5 rounded-xl bg-sun text-ink font-bold hover:brightness-95 shadow transition-all">
-        Buat Sesi
-      </button>
-      <button onclick="closeModal()" class="py-3 px-5 rounded-xl bg-ink/5 text-ink/70 font-semibold hover:bg-ink/10 transition-colors">
-        Batal
-      </button>
+      <button onclick="submitNewSession()" class="flex-1 py-3 px-5 rounded-xl bg-sun text-ink font-bold hover:brightness-95 shadow">Buat Sesi</button>
+      <button onclick="closeModal()" class="py-3 px-5 rounded-xl bg-ink/5 text-ink/70 font-semibold hover:bg-ink/10">Batal</button>
     </div>
   </div>
 </div>
 
 <main id="admin" class="max-w-7xl mx-auto p-4 space-y-6">
 
-  <!-- JIKA BELUM ADA SESI SAMA SEKALI -->
   <div id="noSes" class="hidden text-center text-ink/60 py-16 bg-white border border-ink/10 rounded-3xl p-8 shadow-sm">
     <div class="w-16 h-16 rounded-3xl bg-sun/30 flex items-center justify-center text-3xl mx-auto mb-3">🎓</div>
     <h3 class="font-display font-bold text-xl text-ink">Belum Ada Sesi Pelatihan</h3>
     <p class="text-sm text-ink/60 mt-1 max-w-md mx-auto">Klik tombol "Buat Sesi Baru" di atas untuk membuat barcode kelas dan mulai menerima peserta.</p>
   </div>
 
-  <!-- KARTU SESI AKTIF DENGAN BARCODE & KONTROL (TAMPIL DI PALING ATAS) -->
+  <!-- KARTU SESI AKTIF -->
   <div id="activeSessionCard" class="hidden bg-white border-2 border-sky rounded-3xl p-5 md:p-7 shadow-md space-y-5">
     <div class="flex flex-wrap md:flex-nowrap gap-6 items-center">
-      <!-- Container Barcode QR (SVG Vector Murni - 100% Tajam & Muncul) -->
-      <div id="activeQRContainer" class="bg-white p-3 border border-ink/10 rounded-2xl shadow-inner shrink-0 w-[160px] h-[160px] flex items-center justify-center overflow-hidden">
-        <!-- SVG QR Code diisi oleh JS -->
-      </div>
-
-      <!-- Info Sesi Aktif -->
+      <div id="activeQRContainer" class="bg-white p-3 border border-ink/10 rounded-2xl shadow-inner shrink-0 w-[160px] h-[160px] flex items-center justify-center overflow-hidden"></div>
       <div class="flex-1 min-w-[16rem]">
         <div class="flex items-start justify-between gap-3">
           <div>
@@ -115,67 +96,54 @@ tailwind.config = { theme: { extend: {
             </div>
             <h2 id="activeClassTitle" class="font-display font-extrabold text-2xl md:text-4xl text-sky leading-tight mt-1"></h2>
           </div>
-          <button id="btnDeleteActive" class="text-xs font-semibold text-coral hover:bg-coral/10 px-3 py-1.5 rounded-xl transition-colors shrink-0 flex items-center gap-1">
+          <button id="btnDeleteActive" class="text-xs font-semibold text-coral hover:bg-coral/10 px-3 py-1.5 rounded-xl shrink-0 flex items-center gap-1">
             <span>🗑️</span> Hapus Sesi
           </button>
         </div>
-
-        <p id="activeParticipantCount" class="mt-2 text-sm text-ink/80">
-          Peserta Terdaftar: <b class="font-display font-bold text-lg text-ink">0</b> Orang
-        </p>
-
-        <!-- Box Tautan Pendaftaran -->
+        <p id="activeParticipantCount" class="mt-2 text-sm text-ink/80">Peserta Terdaftar: <b class="font-display font-bold text-lg text-ink">0</b> Orang</p>
         <div class="mt-3 bg-paper border border-ink/10 rounded-xl p-3">
           <p class="text-xs text-ink/60 font-medium mb-1">Tautan pendaftaran (bagikan jika barcode tidak bisa di-scan):</p>
           <p id="activeJoinUrlText" class="text-xs break-all text-sky font-mono font-semibold select-all"></p>
         </div>
-
-        <!-- Tombol Aksi Langsung di Kelas Ini -->
         <div class="flex flex-wrap items-center gap-2 mt-4 pt-2 border-t border-ink/5">
-          <button id="tabBtn_handraise" onclick="switchClassTab('handraise')" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-sky text-white shadow-sm transition-all flex items-center gap-1.5">
+          <button id="tabBtn_handraise" onclick="switchClassTab('handraise')" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-sky text-white shadow-sm flex items-center gap-1.5">
             <span>✋</span> Antrean Angkat Tangan <span id="handRaiseBadgeCount" class="ml-1 px-2 py-0.5 rounded-full bg-white text-sky text-xs font-extrabold">0</span>
           </button>
-          <button id="tabBtn_peserta" onclick="switchClassTab('peserta')" class="px-4 py-2 rounded-xl text-xs md:text-sm font-medium bg-ink/5 text-ink hover:bg-ink/10 transition-all flex items-center gap-1.5">
+          <button id="tabBtn_peserta" onclick="switchClassTab('peserta')" class="px-4 py-2 rounded-xl text-xs md:text-sm font-medium bg-ink/5 text-ink hover:bg-ink/10 flex items-center gap-1.5">
             <span>👥</span> Peserta
           </button>
-          <button id="tabBtn_papan" onclick="switchClassTab('papan')" class="px-4 py-2 rounded-xl text-xs md:text-sm font-medium bg-ink/5 text-ink hover:bg-ink/10 transition-all flex items-center gap-1.5">
+          <button id="tabBtn_papan" onclick="switchClassTab('papan')" class="px-4 py-2 rounded-xl text-xs md:text-sm font-medium bg-ink/5 text-ink hover:bg-ink/10 flex items-center gap-1.5">
             <span>🏆</span> Papan Skor
           </button>
-          <button onclick="exportCurrentCSV()" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium bg-ink/5 text-ink hover:bg-ink/10 transition-all flex items-center gap-1.5">
+          <button onclick="exportCurrentCSV()" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium bg-ink/5 text-ink hover:bg-ink/10 flex items-center gap-1.5">
             <span>📥</span> Ekspor CSV
           </button>
-          <button onclick="copyCurrentLink()" class="px-4 py-2 rounded-xl border border-ink/15 text-ink text-xs md:text-sm font-medium hover:bg-paper transition-colors flex items-center gap-1.5 ml-auto">
+          <button onclick="copyCurrentLink()" class="px-4 py-2 rounded-xl border border-ink/15 text-ink text-xs md:text-sm font-medium hover:bg-paper flex items-center gap-1.5 ml-auto">
             <span>📋</span> Salin Tautan
           </button>
         </div>
       </div>
     </div>
 
-    <!-- WORKSPACE SUB-PANEL KELAS AKTIF -->
     <div id="classWorkspacePanel" class="pt-4 border-t border-ink/10">
-      
-      <!-- Panel 1: Antrean Angkat Tangan (Live Hand Raise Queue) -->
+      <!-- Panel 1: Antrean Angkat Tangan -->
       <div id="panel_handraise" class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="font-display font-bold text-lg text-ink">Antrean Peserta yang Mengangkat Tangan (Live)</h3>
-            <p class="text-xs text-ink/60">Peserta yang menekan tombol lambaikan tangan di HP akan otomatis berurutan di sini. Panitia dapat melihat siapa yang duluan.</p>
-          </div>
+        <div>
+          <h3 class="font-display font-bold text-lg text-ink">Antrean Peserta yang Mengangkat Tangan (Live)</h3>
+          <p class="text-xs text-ink/60">Peserta yang menekan tombol lambaikan tangan di HP akan otomatis berurutan di sini.</p>
         </div>
-
         <div id="handRaiseQueueList" class="space-y-3"></div>
       </div>
 
-      <!-- Panel 2: Peserta & Nilai Manual -->
+      <!-- Panel 2: Peserta -->
       <div id="panel_peserta" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-display font-bold text-lg text-ink">Daftar Peserta & Nilai Partisipasi</h3>
             <p class="text-xs text-ink/60">Beri poin partisipasi manual (+5, +10, -2) secara langsung ke peserta.</p>
           </div>
-          <button onclick="$('qa').classList.toggle('hidden');$('qaText').focus()" class="px-4 py-2 rounded-xl bg-ink/5 text-sm font-medium hover:bg-ink/10 transition-colors">+ Tambah Peserta Manual</button>
+          <button onclick="$('qa').classList.toggle('hidden');$('qaText').focus()" class="px-4 py-2 rounded-xl bg-ink/5 text-sm font-medium hover:bg-ink/10">+ Tambah Peserta Manual</button>
         </div>
-
         <div id="qa" class="hidden bg-white border border-ink/10 rounded-2xl p-4 shadow-sm">
           <label for="qaText" class="block font-medium mb-2 text-sm">Tempel daftar nama peserta (pisahkan dengan koma atau baris baru):</label>
           <textarea id="qaText" rows="3" placeholder="Budi Santoso, Siti Rahma, Andi Wijaya" class="w-full border border-ink/15 rounded-xl p-3 focus:border-sky focus:outline-none text-sm"></textarea>
@@ -184,12 +152,9 @@ tailwind.config = { theme: { extend: {
             <button onclick="$('qa').classList.add('hidden')" class="px-5 py-2 rounded-xl text-ink/70 hover:bg-ink/5 text-sm">Tutup</button>
           </div>
         </div>
-
         <div class="flex items-center gap-3">
-          <input id="q" type="search" placeholder="Cari nama atau divisi peserta di kelas ini..." aria-label="Cari peserta"
-            class="flex-1 bg-white border border-ink/15 rounded-xl px-4 py-3 focus:border-sky focus:outline-none shadow-sm text-sm">
+          <input id="q" type="search" placeholder="Cari nama atau divisi peserta di kelas ini..." class="flex-1 bg-white border border-ink/15 rounded-xl px-4 py-3 focus:border-sky focus:outline-none shadow-sm text-sm">
         </div>
-
         <p id="empty" class="text-center text-ink/60 py-8"></p>
         <div id="cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
       </div>
@@ -218,26 +183,23 @@ tailwind.config = { theme: { extend: {
           <div id="bBody"></div>
         </section>
       </div>
-
     </div>
   </div>
 
-  <!-- DAFTAR SEMUA SESI PELATIHAN (TERBARU SELALU DI PALING ATAS) -->
+  <!-- DAFTAR SEMUA SESI -->
   <section id="sessionsHistorySection" class="space-y-4 pt-4">
     <div class="flex items-center justify-between gap-3">
       <div>
         <h3 class="font-display font-extrabold text-xl md:text-2xl text-ink">Daftar Semua Sesi Pelatihan</h3>
-        <p class="text-xs md:text-sm text-ink/60">Sesi baru otomatis berada di paling atas. Sesi lama tidak hilang sampai dihapus.</p>
+        <p class="text-xs md:text-sm text-ink/60">Sesi baru otomatis berada di paling atas.</p>
       </div>
       <span id="totalSessionsBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-ink/5 text-ink/70"></span>
     </div>
-
     <div id="sessionCardsList" class="space-y-3"></div>
   </section>
-
 </main>
 
-<!-- ================= TAMPILAN PESERTA (?kelas=KODE) ================= -->
+<!-- ================= TAMPILAN PESERTA ================= -->
 <main id="pv" class="max-w-md mx-auto p-4">
   <div class="flex items-center justify-between mb-4">
     <p id="pCls" class="font-display font-extrabold text-2xl text-ink"></p>
@@ -245,16 +207,14 @@ tailwind.config = { theme: { extend: {
       <span class="w-1.5 h-1.5 rounded-full bg-mint animate-pulse"></span> Terhubung
     </span>
   </div>
-
   <p id="pLoad" class="text-center text-ink/60 py-16">Memuat sesi kelas…</p>
   <p id="pErr" class="hidden bg-coral/10 text-coral rounded-xl p-4">Kode kelas tidak ditemukan. Silakan scan ulang barcode dari layar instruktur.</p>
 
-  <!-- Form Pendaftaran Peserta Baru di HP -->
   <form id="pReg" class="hidden bg-white border border-ink/10 rounded-3xl p-6 shadow-sm space-y-4" onsubmit="daftar(event)">
     <div class="text-center pb-2">
       <div class="w-12 h-12 rounded-2xl bg-sun/40 text-ink flex items-center justify-center mx-auto mb-3 font-display font-extrabold text-2xl">🎓</div>
       <h2 class="font-display font-extrabold text-2xl">Masuk Sesi Kelas</h2>
-      <p class="text-sm text-ink/60 mt-1">Masukkan nama & divisi Anda untuk mulai ikut berpartisipasi dan mengumpulkan poin kelas.</p>
+      <p class="text-sm text-ink/60 mt-1">Masukkan nama & divisi Anda untuk mulai ikut berpartisipasi.</p>
     </div>
     <div>
       <label for="rName" class="block font-medium mb-1 text-sm">Nama Lengkap</label>
@@ -264,20 +224,16 @@ tailwind.config = { theme: { extend: {
       <label for="rDiv" class="block font-medium mb-1 text-sm">Divisi / Kapal / Departemen</label>
       <input id="rDiv" placeholder="Contoh: Deck / Engine / ISM" required class="w-full bg-paper border border-ink/15 rounded-xl px-4 py-3.5 text-base focus:border-sky focus:outline-none">
     </div>
-    <button class="w-full py-4 rounded-xl bg-sun font-bold text-lg hover:brightness-95 transition-all shadow text-ink">Masuk Kelas</button>
+    <button class="w-full py-4 rounded-xl bg-sun font-bold text-lg hover:brightness-95 shadow text-ink">Masuk Kelas</button>
   </form>
 
-  <!-- Dashboard Peserta & Tombol Lambaikan Tangan -->
   <div id="pCard" class="hidden space-y-4">
-    <!-- Tab Navigasi Peserta -->
     <div class="flex bg-ink/5 p-1 rounded-2xl">
-      <button id="pTabHandBtn" onclick="switchParticipantTab('hand')" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-white shadow-sm text-ink transition-all">✋ Angkat Tangan</button>
-      <button id="pTabScoreBtn" onclick="switchParticipantTab('score')" class="flex-1 py-2.5 rounded-xl font-medium text-sm text-ink/60 hover:text-ink transition-all">🏆 Papan Skor</button>
+      <button id="pTabHandBtn" onclick="switchParticipantTab('hand')" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-white shadow-sm text-ink">✋ Angkat Tangan</button>
+      <button id="pTabScoreBtn" onclick="switchParticipantTab('score')" class="flex-1 py-2.5 rounded-xl font-medium text-sm text-ink/60">🏆 Papan Skor</button>
     </div>
 
-    <!-- View 1: Tombol Angkat Tangan Interaktif -->
     <div id="pViewHand" class="space-y-4">
-      <!-- Kartu Skor Ringkas Peserta -->
       <section class="bg-ink text-white rounded-3xl p-5 shadow-md flex items-center justify-between">
         <div>
           <p id="pName" class="font-display font-bold text-xl truncate"></p>
@@ -290,10 +246,7 @@ tailwind.config = { theme: { extend: {
         </div>
       </section>
 
-      <!-- TOMBOL UTAMA ANGKAT TANGAN -->
       <section class="bg-white border border-ink/10 rounded-3xl p-6 shadow-sm text-center space-y-4">
-        
-        <!-- Kondisi 1: Tangan Belum Diangkat -->
         <div id="handIdleState" class="space-y-3">
           <button onclick="triggerHandRaise()" class="w-full py-8 px-4 rounded-3xl bg-sun text-ink font-display font-extrabold text-2xl md:text-3xl shadow-lg hover:brightness-95 active:scale-95 transition-all flex flex-col items-center justify-center gap-2 border-2 border-sun/60">
             <span class="text-6xl animate-bounce">✋</span>
@@ -302,35 +255,23 @@ tailwind.config = { theme: { extend: {
           </button>
           <p class="text-xs text-ink/50">Instruktur & panitia akan melihat nama Anda di antrean terdepan.</p>
         </div>
-
-        <!-- Kondisi 2: Tangan Sedang Terangkat (Menunggu Panggilan) -->
         <div id="handRaisedState" class="hidden space-y-4 py-2">
-          <div class="w-24 h-24 rounded-full bg-amber-100 border-4 border-sun flex items-center justify-center mx-auto text-5xl animate-pulse">
-            ✋
-          </div>
+          <div class="w-24 h-24 rounded-full bg-amber-100 border-4 border-sun flex items-center justify-center mx-auto text-5xl animate-pulse">✋</div>
           <div>
-            <span id="queuePositionBadge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white mb-1 shadow-xs">
-              Antrean ke-1 di Kelas
-            </span>
+            <span id="queuePositionBadge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white mb-1 shadow-xs">Antrean ke-1 di Kelas</span>
             <h3 class="font-display font-extrabold text-2xl text-ink">Tangan Anda Terangkat!</h3>
-            <p class="text-xs text-ink/60 mt-1 max-w-xs mx-auto">Nama Anda sudah masuk ke layar panitia. Silakan bersiap untuk berbicara saat instruktur memanggil nama Anda.</p>
+            <p class="text-xs text-ink/60 mt-1 max-w-xs mx-auto">Nama Anda sudah masuk ke layar panitia. Silakan bersiap.</p>
           </div>
-
-          <button onclick="cancelHandRaise()" class="py-2.5 px-5 rounded-xl border border-coral/30 text-coral text-xs font-semibold hover:bg-coral/5 transition-colors">
-            ✕ Batalkan Angkat Tangan
-          </button>
+          <button onclick="cancelHandRaise()" class="py-2.5 px-5 rounded-xl border border-coral/30 text-coral text-xs font-semibold hover:bg-coral/5">✕ Batalkan Angkat Tangan</button>
         </div>
-
       </section>
 
-      <!-- Riwayat Poin Saya -->
       <section class="bg-white border border-ink/10 rounded-2xl p-4 shadow-sm">
         <h4 class="font-display font-bold text-sm text-ink mb-2">Riwayat Poin yang Diperoleh</h4>
         <div id="myPointHistoryList" class="space-y-2"></div>
       </section>
     </div>
 
-    <!-- View 2: Papan Skor di HP -->
     <div id="pViewScore" class="hidden space-y-4">
       <section class="bg-white border border-ink/10 rounded-2xl p-4 shadow-sm">
         <h3 class="font-display font-bold text-lg mb-2 text-ink">Peringkat Kelas</h3>
@@ -342,11 +283,12 @@ tailwind.config = { theme: { extend: {
 
 <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-ink text-white px-5 py-3 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity text-sm z-50"></div>
 
-<!-- ================= 2. SCRIPT SUPABASE & LOGIKA UTAMA ================= -->
+<!-- ================= SCRIPT ================= -->
 <script>
 const SUPABASE_URL = "https://igwpmnwgktjrwkqlkznj.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlnd3Btbndna3RqcndrcWxrem5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3NDAyNTcsImV4cCI6MjEwODMxNjI1N30.R7HGXqFeuswI73g2UkO3xWLHCgBI99SWpoT8hHlPSzk";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const TABLE = 'quiz_ldp'; // ⬅️ 1 TABEL
 
 const $ = id => document.getElementById(id);
 const ls = {
@@ -355,10 +297,10 @@ const ls = {
 };
 
 const CATS = {
-  ask:   { l:'Bertanya',   p:5,  c:'bg-sky/10 text-sky hover:bg-sky hover:text-white', badge:'bg-sky/10 text-sky' },
-  crit:  { l:'Kritis',     p:10, c:'bg-mint/10 text-mint hover:bg-mint hover:text-white', badge:'bg-mint/10 text-mint' },
-  ans:   { l:'Menjawab',   p:5,  c:'bg-sun/30 text-ink hover:bg-sun', badge:'bg-sun/30 text-ink' },
-  minus: { l:'Kurangi',    p:-2, c:'bg-coral/10 text-coral hover:bg-coral hover:text-white', badge:'bg-coral/10 text-coral' }
+  ask:   { l:'Bertanya',   p:5,  c:'bg-sky/10 text-sky hover:bg-sky hover:text-white' },
+  crit:  { l:'Kritis',     p:10, c:'bg-mint/10 text-mint hover:bg-mint hover:text-white' },
+  ans:   { l:'Menjawab',   p:5,  c:'bg-sun/30 text-ink hover:bg-sun' },
+  minus: { l:'Kurangi',    p:-2, c:'bg-coral/10 text-coral hover:bg-coral hover:text-white' }
 };
 
 const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -369,19 +311,19 @@ const norm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
 const qs = new URLSearchParams(location.search);
 const PMODE = qs.has('kelas');
 let code = norm(PMODE ? qs.get('kelas') : ls.get('quiz.code'));
-let allSessions = [];
-let currentSession = null;
-let participants = [];
-let pointLogs = [];
-let handRaiseQueue = [];
+let allRows = [];            // semua baris dari tabel quiz_ldp
+let allSessions = [];        // derived: daftar sesi unik
+let currentSession = null;   // { code, title, created_at }
+let participants = [];       // derived: peserta unik per sesi aktif
+let pointLogs = [];          // derived: log non-register
+let handRaiseQueue = [];     // derived: log category hand_raise
 let sessionParticipantCounts = {};
 let currentClassTab = 'handraise';
-let meId = PMODE ? ls.get('quiz.me.' + code) : null;
+let meName = PMODE ? ls.get('quiz.me.' + code) : null; // identitas peserta = participant_name
 let tt;
 
 if (PMODE) document.body.classList.add('p');
 
-/* ================= 3. TOAST NOTIFIKASI ================= */
 function toast(msg) {
   const t = $('toast');
   t.textContent = msg;
@@ -390,7 +332,7 @@ function toast(msg) {
   tt = setTimeout(() => t.style.opacity = 0, 2200);
 }
 
-/* ================= 4. QR CODE ENGINE (MURNI INLINE SVG - 100% RELIABLE) ================= */
+/* ================= QR ================= */
 const base = () => location.href.split(/[?#]/)[0];
 const joinUrl = (c = code) => base() + '?kelas=' + c;
 
@@ -398,750 +340,67 @@ function renderQR(containerId, targetUrl, size = 150) {
   const el = $(containerId);
   if (!el) return;
   el.innerHTML = '';
-
-  let generatedSvg = false;
-  // Gunakan generator SVG offline murni
+  let ok = false;
   if (typeof qrcode !== 'undefined') {
     try {
       const qr = qrcode(0, 'M');
       qr.addData(targetUrl);
       qr.make();
-      const svgTag = qr.createSvgTag({ scalable: true });
-      el.innerHTML = svgTag;
-      const svgEl = el.querySelector('svg');
-      if (svgEl) {
-        svgEl.setAttribute('width', size);
-        svgEl.setAttribute('height', size);
-        svgEl.style.width = size + 'px';
-        svgEl.style.height = size + 'px';
-        svgEl.style.display = 'block';
-        svgEl.style.margin = 'auto';
-        svgEl.classList.add('rounded-lg');
-        generatedSvg = true;
+      el.innerHTML = qr.createSvgTag({ scalable: true });
+      const svg = el.querySelector('svg');
+      if (svg) {
+        svg.setAttribute('width', size); svg.setAttribute('height', size);
+        svg.style.width = size + 'px'; svg.style.height = size + 'px';
+        svg.style.display = 'block'; svg.style.margin = 'auto';
+        svg.classList.add('rounded-lg');
+        ok = true;
       }
-    } catch(e) {
-      console.warn('SVG QR generator error:', e);
-      generatedSvg = false;
-    }
+    } catch(e) { ok = false; }
   }
-
-  // Fallback cadangan jika engine SVG tidak tersedia
-  if (!generatedSvg || !el.children.length) {
-    const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=2&data=${encodeURIComponent(targetUrl)}`;
-    el.innerHTML = `<img src="${qrImgUrl}" alt="QR Barcode" width="${size}" height="${size}" class="rounded-xl block mx-auto shadow-sm select-none" />`;
+  if (!ok) {
+    const url = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=2&data=${encodeURIComponent(targetUrl)}`;
+    el.innerHTML = `<img src="${url}" alt="QR" width="${size}" height="${size}" class="rounded-xl block mx-auto select-none">`;
   }
 }
 
-/* ================= 5. SUPABASE DATA LAYER ================= */
-async function loadAllData() {
-  // 1. Ambil semua sesi pelatihan dari Supabase (terbaru di paling atas)
-  const { data: sList } = await db.from('quiz_sessions').select('*').order('created_at', { ascending: false });
-  allSessions = sList || [];
+/* ================= DERIVE DATA DARI 1 TABEL ================= */
+function deriveData() {
+  // Sesi unik (ambil baris pertama per session_code, urut created_at)
+  const sesMap = new Map();
+  allRows.forEach(r => {
+    if (!sesMap.has(r.session_code)) {
+      sesMap.set(r.session_code, {
+        code: r.session_code,
+        title: r.session_title,
+        is_active: r.session_active,
+        created_at: r.created_at
+      });
+    }
+  });
+  allSessions = [...sesMap.values()].sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
 
-  // 2. Tentukan sesi aktif
+  // Pilih sesi aktif
   if (PMODE) {
     currentSession = allSessions.find(s => s.code === code) || null;
   } else {
     if (code) {
       currentSession = allSessions.find(s => s.code === code) || allSessions[0] || null;
       if (currentSession) code = currentSession.code;
-    } else if (allSessions.length > 0) {
+    } else if (allSessions.length) {
       currentSession = allSessions[0];
       code = currentSession.code;
       ls.set('quiz.code', code);
     } else {
-      currentSession = null;
-      code = '';
+      currentSession = null; code = '';
     }
   }
 
-  // 3. Ambil data peserta & log poin untuk sesi aktif
-  if (code) {
-    const { data: pData } = await db.from('quiz_participants').select('*').eq('session_code', code).order('total_points', { ascending: false });
-    participants = pData || [];
-
-    const { data: lData } = await db.from('quiz_point_logs').select('*').eq('session_code', code).order('created_at', { ascending: false });
-    pointLogs = lData || [];
-
-    // Filter antrean angkat tangan (category === 'hand_raise'), urutkan First-In First-Out (paling awal angkat tangan = #1)
-    handRaiseQueue = pointLogs
-      .filter(l => l.category === 'hand_raise')
-      .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-  } else {
-    participants = [];
-    pointLogs = [];
-    handRaiseQueue = [];
-  }
-
-  // 4. Hitung jumlah peserta tiap sesi
-  const { data: allP } = await db.from('quiz_participants').select('session_code');
+  // Hitung peserta unik per sesi (untuk badge)
   sessionParticipantCounts = {};
-  (allP || []).forEach(row => {
-    sessionParticipantCounts[row.session_code] = (sessionParticipantCounts[row.session_code] || 0) + 1;
-  });
-
-  render();
-}
-
-// Realtime sync
-let realtimeChannel = null;
-function setupRealtime() {
-  if (realtimeChannel) {
-    db.removeChannel(realtimeChannel);
-  }
-  realtimeChannel = db.channel('class-handraise-sync')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'quiz_sessions' }, () => loadAllData())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'quiz_participants' }, () => loadAllData())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'quiz_point_logs' }, () => loadAllData())
-    .subscribe();
-}
-
-function setCode(c) {
-  code = c;
-  ls.set('quiz.code', c);
-  loadAllData();
-}
-
-/* ================= 6. KELOLA SESI & MODAL ================= */
-function openModal() {
-  $('sessionNameInput').value = '';
-  $('sessionNameErr').classList.add('hidden');
-  $('newSessionModal').classList.remove('hidden');
-  setTimeout(() => $('sessionNameInput').focus(), 100);
-}
-
-function closeModal() {
-  $('newSessionModal').classList.add('hidden');
-}
-
-async function submitNewSession() {
-  const title = $('sessionNameInput').value.trim();
-  if (!title) {
-    $('sessionNameErr').classList.remove('hidden');
-    $('sessionNameInput').focus();
-    return;
-  }
-  closeModal();
-
-  const chars = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-  let c = 'KELAS-' + Array.from({ length: 4 }, () => chars[Math.random() * chars.length | 0]).join('');
-
-  const { data, error } = await db.from('quiz_sessions').insert([{ code: c, title: title, is_active: true }]).select().single();
-  if (error) {
-    toast('Gagal membuat sesi: ' + error.message);
-    return;
-  }
-
-  // Set sesi baru sebagai sesi aktif di paling atas
-  code = c;
-  ls.set('quiz.code', c);
-  currentClassTab = 'handraise';
-  toast(`Sesi "${title}" berhasil dibuat!`);
-  await loadAllData();
-}
-
-function selectSession(sessionCode) {
-  setCode(sessionCode);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  toast('Sesi aktif diubah');
-}
-
-async function deleteSession(sessionCode, sessionTitle) {
-  if (!confirm(`Hapus sesi "${sessionTitle}" (${sessionCode}) beserta seluruh data peserta dan riwayatnya?`)) return;
-  const { error } = await db.from('quiz_sessions').delete().eq('code', sessionCode);
-  if (error) {
-    toast('Gagal menghapus sesi: ' + error.message);
-    return;
-  }
-  toast(`Sesi "${sessionTitle}" berhasil dihapus`);
-  if (code === sessionCode) {
-    code = '';
-    currentSession = null;
-  }
-  loadAllData();
-}
-
-function copyCurrentLink() {
-  if (!code) return;
-  const url = joinUrl(code);
-  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
-    .then(() => toast('Tautan pendaftaran disalin!'), () => prompt('Salin tautan ini:', url));
-}
-
-function copySessionLink(url) {
-  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
-    .then(() => toast('Tautan pendaftaran disalin!'), () => prompt('Salin tautan ini:', url));
-}
-
-function backToTopSession() {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function switchClassTab(tab) {
-  currentClassTab = tab;
-  ['handraise', 'peserta', 'papan'].forEach(t => {
-    const p = $('panel_' + t);
-    const b = $('tabBtn_' + t);
-    const on = (t === tab);
-    if (p) p.classList.toggle('hidden', !on);
-    if (b) {
-      b.classList.toggle('bg-sky', on);
-      b.classList.toggle('text-white', on);
-      b.classList.toggle('font-bold', on);
-      b.classList.toggle('shadow-sm', on);
-      b.classList.toggle('bg-ink/5', !on);
-      b.classList.toggle('text-ink', !on);
-      b.classList.toggle('font-medium', !on);
-    }
-  });
-
-  if (tab === 'papan' && currentSession) {
-    renderQR('bQR', joinUrl(currentSession.code), 120);
-    renderBoard();
-  }
-}
-
-/* ================= 7. AKSI ANGKAT TANGAN & POIN ================= */
-// Peserta menekan tombol Lambaikan Tangan di HP
-async function triggerHandRaise() {
-  if (!meId) return toast('Silakan daftar terlebih dahulu');
-
-  // Cek apakah tangan sudah terangkat
-  const alreadyRaised = pointLogs.some(l => l.participant_id === meId && l.category === 'hand_raise');
-  if (alreadyRaised) return toast('Tangan Anda sudah terangkat!');
-
-  const me = participants.find(x => x.id === meId);
-  const myName = me ? me.name : 'Peserta';
-
-  const { error } = await db.from('quiz_point_logs').insert([{
-    session_code: code,
-    participant_id: meId,
-    category: 'hand_raise',
-    points: 0,
-    description: `Angkat Tangan: ${myName}`
-  }]);
-
-  if (error) {
-    toast('Gagal mengangkat tangan: ' + error.message);
-    return;
-  }
-
-  toast('✋ Tangan Anda terangkat! Masuk antrean panitia.');
-  loadAllData();
-}
-
-// Peserta membatalkan angkat tangan
-async function cancelHandRaise() {
-  if (!meId) return;
-  await db.from('quiz_point_logs')
-    .delete()
-    .eq('session_code', code)
-    .eq('participant_id', meId)
-    .eq('category', 'hand_raise');
-
-  toast('Angkat tangan dibatalkan');
-  loadAllData();
-}
-
-// Panitia menyetujui dan memberi poin pada peserta yang angkat tangan
-async function approveHandRaise(logId, participantId, category, pointsAwarded) {
-  const p = participants.find(x => x.id === participantId);
-  if (!p) return;
-
-  // 1. Update log menjadi poin resmi (misal: 'ask' +5 pts)
-  await db.from('quiz_point_logs').update({
-    category: category,
-    points: pointsAwarded,
-    description: `${CATS[category]?.l || 'Partisipasi'} (${p.name})`
-  }).eq('id', logId);
-
-  // 2. Tambah total poin peserta
-  const newTotal = (p.total_points || 0) + pointsAwarded;
-  await db.from('quiz_participants').update({ total_points: newTotal }).eq('id', participantId);
-
-  toast(`✅ ${p.name} diberi giliran! +${pointsAwarded} Poin`);
-  loadAllData();
-}
-
-// Panitia menurunkan tangan tanpa poin (selesai/batal)
-async function dismissHandRaise(logId) {
-  await db.from('quiz_point_logs').delete().eq('id', logId);
-  toast('Tangan diturunkan');
-  loadAllData();
-}
-
-async function award(pid, cat) {
-  const p = participants.find(x => x.id === pid);
-  if (!p) return;
-  const pts = CATS[cat].p;
-
-  await db.from('quiz_point_logs').insert([{
-    session_code: code,
-    participant_id: pid,
-    category: cat,
-    points: pts,
-    description: CATS[cat].l
-  }]);
-
-  const newTotal = (p.total_points || 0) + pts;
-  await db.from('quiz_participants').update({ total_points: newTotal }).eq('id', pid);
-
-  toast(`${p.name} ${sg(pts)} ${CATS[cat].l}`);
-  loadAllData();
-}
-
-async function undo(logId) {
-  const l = pointLogs.find(x => x.id === logId);
-  if (!l) return;
-
-  const p = participants.find(x => x.id === l.participant_id);
-  if (p && l.points !== 0) {
-    const reverted = (p.total_points || 0) - l.points;
-    await db.from('quiz_participants').update({ total_points: reverted }).eq('id', p.id);
-  }
-
-  await db.from('quiz_point_logs').delete().eq('id', logId);
-  toast(`Dibatalkan: ${l.description}`);
-  loadAllData();
-}
-
-async function delP(id) {
-  const p = participants.find(x => x.id === id);
-  if (!p || !confirm(`Hapus peserta ${p.name}?`)) return;
-  await db.from('quiz_participants').delete().eq('id', id);
-  toast(`${p.name} dihapus`);
-  loadAllData();
-}
-
-async function editP(id) {
-  const p = participants.find(x => x.id === id);
-  if (!p) return;
-  const n = prompt('Nama lengkap:', p.name);
-  if (n === null) return;
-  const d = prompt('Divisi / Departemen:', p.division || '');
-  if (d === null) return;
-  if (n.trim()) {
-    await db.from('quiz_participants').update({ name: n.trim(), division: d.trim() }).eq('id', id);
-    loadAllData();
-  }
-}
-
-async function quickAdd() {
-  const raw = $('qaText').value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
-  if (!raw.length) return;
-  const inserts = raw.map(name => ({
-    session_code: code,
-    name: name,
-    division: 'Manual',
-    total_points: 0
-  }));
-  const { error } = await db.from('quiz_participants').insert(inserts);
-  if (error) toast('Gagal menambah peserta: ' + error.message);
-  else {
-    $('qaText').value = '';
-    $('qa').classList.add('hidden');
-    toast(`${inserts.length} peserta ditambahkan`);
-    loadAllData();
-  }
-}
-
-async function daftar(e) {
-  e.preventDefault();
-  const n = $('rName').value.trim();
-  const d = $('rDiv').value.trim();
-  if (!n || !d) return toast('Harap lengkapi nama dan divisi');
-
-  const { data, error } = await db.from('quiz_participants').insert([{
-    session_code: code,
-    name: n,
-    division: d,
-    total_points: 0
-  }]).select().single();
-
-  if (error) {
-    if (error.code === '23505') {
-      toast('Nama sudah terdaftar di kelas ini. Gunakan nama lengkap / inisial.');
-    } else {
-      toast('Gagal mendaftar: ' + error.message);
-    }
-    return;
-  }
-
-  meId = data.id;
-  ls.set('quiz.me.' + code, meId);
-  toast('Berhasil bergabung!');
-  loadAllData();
-}
-
-/* ================= 8. RENDER TAMPILAN INSTRUKTUR ================= */
-function proj(on) {
-  document.body.classList.toggle('proj', on);
-  if (on) {
-    try { document.documentElement.requestFullscreen()?.catch(() => {}); } catch (e) {}
-  } else if (document.fullscreenElement) {
-    document.exitFullscreen();
-  }
-}
-document.addEventListener('fullscreenchange', () => {
-  if (!document.fullscreenElement) document.body.classList.remove('proj');
-});
-
-function getRankedList() {
-  const sorted = [...participants].sort((a, b) => (b.total_points || 0) - (a.total_points || 0) || a.name.localeCompare(b.name, 'id'));
-  let r = 0;
-  sorted.forEach((p, i) => {
-    if (!i || p.total_points !== sorted[i-1].total_points) r = i + 1;
-    p.rank = r;
-  });
-  return sorted;
-}
-
-function renderCards() {
-  const rList = getRankedList();
-  const search = ($('q').value || '').trim().toLowerCase();
-  const list = rList.filter(p => (p.name + ' ' + (p.division || '')).toLowerCase().includes(search));
-
-  $('cards').innerHTML = list.map(p => `
-    <article class="bg-white border border-ink/10 rounded-2xl p-4 flex flex-col gap-3 shadow-sm hover:shadow transition-shadow">
-      <div class="flex items-start justify-between gap-2">
-        <div class="min-w-0">
-          <h3 class="font-display font-semibold text-xl truncate text-ink">${esc(p.name)}</h3>
-          <p class="text-xs text-ink/60 truncate">${esc(p.division || 'Tanpa divisi')} • Peringkat ${p.rank}</p>
-        </div>
-        <div class="flex shrink-0">
-          <button onclick="editP('${p.id}')" aria-label="Edit" class="text-ink/40 hover:text-sky px-1">✎</button>
-          <button onclick="delP('${p.id}')" aria-label="Hapus" class="text-ink/40 hover:text-coral px-1">✕</button>
-        </div>
-      </div>
-      <div class="font-display font-extrabold text-5xl tabular-nums text-sky">${p.total_points || 0}</div>
-      <div class="grid grid-cols-2 gap-2 mt-auto">
-        ${Object.entries(CATS).map(([c, v]) => `
-          <button onclick="award('${p.id}', '${c}')" class="min-h-[40px] rounded-xl text-xs font-bold transition-all shadow-sm ${v.c}">
-            ${sg(v.p)} ${v.l}
-          </button>
-        `).join('')}
-      </div>
-    </article>
-  `).join('');
-
-  $('empty').textContent = !participants.length
-    ? 'Belum ada peserta terdaftar di sesi ini. Minta peserta scan barcode di atas.'
-    : !list.length ? `Tidak ada peserta yang cocok dengan “${search}”.` : '';
-}
-
-function renderBoard() {
-  const title = (currentSession && currentSession.title) || 'Papan Skor';
-  $('bTitle').textContent = title;
-  const r = getRankedList();
-  const mx = Math.max(1, ...r.map(p => p.total_points || 0));
-
-  if (!r.length) {
-    $('bBody').innerHTML = '<p class="text-white/60 text-xl py-12 text-center">Menunggu peserta memindai barcode dan mendaftar…</p>';
-    return;
-  }
-
-  const top = r.slice(0, 5).map(p => `
-    <li class="grid grid-cols-[3rem_1fr_auto] md:grid-cols-[5rem_1fr_auto] items-center gap-3 md:gap-6 bg-white/5 p-4 rounded-2xl">
-      <span class="font-display font-extrabold text-4xl md:text-7xl text-right ${p.rank === 1 ? 'text-sun' : 'text-white/50'}">${p.rank}</span>
-      <div class="min-w-0">
-        <p class="font-display font-semibold text-xl md:text-4xl truncate text-white">${esc(p.name)}</p>
-        <p class="text-sm text-white/50">${esc(p.division || '')}</p>
-        <div class="mt-2 h-3 md:h-4 rounded-full bg-white/10 overflow-hidden">
-          <div class="grow h-full rounded-full ${p.rank === 1 ? 'bg-sun' : 'bg-sky'}" style="width:${Math.max(0, p.total_points || 0) / mx * 100}%"></div>
-        </div>
-      </div>
-      <span class="font-display font-extrabold text-3xl md:text-6xl tabular-nums text-sun">${p.total_points || 0}</span>
-    </li>
-  `).join('');
-
-  const rest = r.slice(5).map(p => `
-    <li class="flex items-baseline gap-3 py-2 border-b border-white/10">
-      <span class="w-8 text-right text-white/50 tabular-nums md:text-xl">${p.rank}</span>
-      <span class="flex-1 truncate text-lg md:text-xl text-white/90">${esc(p.name)}</span>
-      <span class="font-display font-bold text-xl tabular-nums text-sun/90">${p.total_points || 0}</span>
-    </li>
-  `).join('');
-
-  $('bBody').innerHTML = `<ol class="space-y-4">${top}</ol>` + (rest ? `
-    <h3 class="font-display font-semibold text-xl md:text-2xl mt-10 mb-3 text-white/70">Peserta Lainnya</h3>
-    <ol class="grid md:grid-cols-2 xl:grid-cols-3 gap-x-10">${rest}</ol>
-  ` : '');
-}
-
-function renderHandRaiseQueue() {
-  const container = $('handRaiseQueueList');
-  if (!container) return;
-
-  $('handRaiseBadgeCount').textContent = handRaiseQueue.length;
-
-  if (!handRaiseQueue.length) {
-    container.innerHTML = `
-      <div class="text-center py-12 bg-paper/60 border border-ink/5 rounded-3xl p-6">
-        <span class="text-4xl block mb-2 opacity-40">✋</span>
-        <p class="text-ink/60 font-medium">Belum ada peserta yang mengangkat tangan.</p>
-        <p class="text-xs text-ink/40 mt-1">Saat peserta menekan tombol angkat tangan di HP, antrean urutannya langsung tampil di sini.</p>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = handRaiseQueue.map((log, index) => {
-    const p = participants.find(x => x.id === log.participant_id) || { name: 'Peserta', division: '' };
-    const queueNum = index + 1;
-    const isFirst = (index === 0);
-
-    return `
-      <div class="bg-white border ${isFirst ? 'border-amber-400 ring-2 ring-amber-300/40 bg-amber-50/20' : 'border-ink/10'} rounded-2xl p-4 md:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4 transition-all">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-12 h-12 rounded-2xl ${isFirst ? 'bg-amber-400 text-ink animate-bounce' : 'bg-ink/5 text-ink/70'} flex items-center justify-center font-display font-extrabold text-xl shrink-0 shadow-xs">
-            #${queueNum}
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="font-display font-extrabold text-xl text-ink truncate">${esc(p.name)}</span>
-              ${isFirst ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-white uppercase tracking-wider">Antrean Pertama</span>' : ''}
-            </div>
-            <p class="text-xs text-ink/60 mt-0.5">
-              ${esc(p.division || 'Tanpa Divisi')} • Diangkat pukul: <b class="text-ink/80">${fmt(log.created_at)}</b>
-            </p>
-          </div>
-        </div>
-
-        <!-- Tombol Panitia untuk Memberikan Kesempatan & Poin -->
-        <div class="flex flex-wrap items-center gap-2 shrink-0 ml-auto">
-          <button onclick="approveHandRaise('${log.id}', '${p.id}', 'ask', 5)" class="px-4 py-2.5 rounded-xl bg-sky text-white font-bold text-xs md:text-sm hover:brightness-95 shadow-sm transition-all flex items-center gap-1.5">
-            <span>🙋</span> Bertanya (+5)
-          </button>
-          <button onclick="approveHandRaise('${log.id}', '${p.id}', 'crit', 10)" class="px-4 py-2.5 rounded-xl bg-mint text-white font-bold text-xs md:text-sm hover:brightness-95 shadow-sm transition-all flex items-center gap-1.5">
-            <span>💡</span> Kritis (+10)
-          </button>
-          <button onclick="dismissHandRaise('${log.id}')" class="px-3 py-2.5 rounded-xl border border-coral/30 text-coral hover:bg-coral/5 text-xs font-semibold transition-colors">
-            ✕ Turunkan
-          </button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function renderInstructor() {
-  const hasSessions = allSessions.length > 0;
-  $('noSes').classList.toggle('hidden', hasSessions);
-  $('activeSessionCard').classList.toggle('hidden', !currentSession);
-  $('sessionsHistorySection').classList.toggle('hidden', !hasSessions);
-
-  if (hasSessions) {
-    $('totalSessionsBadge').textContent = `${allSessions.length} Kelas Tersimpan`;
-  }
-
-  // 1. Render Sesi Aktif di Bagian Paling Atas
-  if (currentSession) {
-    const title = currentSession.title || 'Pelatihan Baru';
-    $('activeClassTitle').textContent = title;
-    document.title = title + ' | Papan Partisipasi';
-
-    const pCount = sessionParticipantCounts[currentSession.code] || 0;
-    $('activeParticipantCount').innerHTML = `Peserta Terdaftar: <b class="font-display font-bold text-lg text-ink">${pCount}</b> Orang`;
-    $('tabBtn_peserta').innerHTML = `<span>👥</span> Peserta (${pCount})`;
-
-    const aUrl = joinUrl(currentSession.code);
-    $('activeJoinUrlText').textContent = aUrl;
-
-    // Render Barcode QR Sesi Aktif (Murni SVG)
-    renderQR('activeQRContainer', aUrl, 140);
-
-    // Pasang tombol Hapus Sesi Aktif
-    $('btnDeleteActive').onclick = () => deleteSession(currentSession.code, title);
-
-    // Render panel aktif
-    switchClassTab(currentClassTab);
-    renderHandRaiseQueue();
-    renderCards();
-  }
-
-  // 2. Render Daftar Semua Sesi (Terbaru Selalu di Paling Atas)
-  const listEl = $('sessionCardsList');
-  if (hasSessions) {
-    listEl.innerHTML = allSessions.map((s, index) => {
-      const isSelected = (currentSession && currentSession.code === s.code);
-      const sUrl = joinUrl(s.code);
-      const pCount = sessionParticipantCounts[s.code] || 0;
-      const formattedDate = new Date(s.created_at).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
-
-      return `
-        <div class="bg-white border ${isSelected ? 'border-sky ring-2 ring-sky/20 bg-sky/[0.02]' : 'border-ink/10'} rounded-2xl p-4 md:p-5 shadow-xs hover:shadow transition-all">
-          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                ${index === 0 ? '<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-sun/40 text-ink">Terbaru</span>' : ''}
-                ${isSelected ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-mint/10 text-mint">✓ Sedang Dibuka di Atas</span>' : ''}
-                <span class="text-xs text-ink/40">${formattedDate}</span>
-              </div>
-              <h4 class="font-display font-extrabold text-xl md:text-2xl text-sky truncate">${esc(s.title || 'Pelatihan Baru')}</h4>
-              <p class="text-xs md:text-sm text-ink/70 mt-1">
-                Peserta Terdaftar: <b class="font-bold text-ink">${pCount}</b> Orang • Kode: <span class="font-mono text-ink/60">${s.code}</span>
-              </p>
-            </div>
-
-            <!-- Tombol Aksi per Sesi -->
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button onclick="selectSession('${s.code}')" class="px-3.5 py-2 rounded-xl ${isSelected ? 'bg-mint text-white font-bold' : 'bg-ink/5 text-ink hover:bg-ink/10 font-medium'} text-xs md:text-sm transition-colors flex items-center gap-1">
-                <span>${isSelected ? '✓ Sedang Dibuka' : '🔍 Buka & Tampilkan Barcode'}</span>
-              </button>
-              <button onclick="exportCSV('${s.code}')" class="px-3 py-2 rounded-xl bg-ink/5 text-ink hover:bg-ink/10 text-xs md:text-sm font-medium transition-colors flex items-center gap-1">
-                <span>📥</span> Ekspor CSV
-              </button>
-              <button onclick="copySessionLink('${sUrl}')" class="px-3 py-2 rounded-xl border border-ink/15 text-ink text-xs md:text-sm font-medium hover:bg-paper transition-colors flex items-center gap-1">
-                <span>📋</span> Salin Link
-              </button>
-              <button onclick="deleteSession('${s.code}', '${esc(s.title)}')" class="px-3 py-2 rounded-xl text-coral hover:bg-coral/10 text-xs md:text-sm font-medium transition-colors flex items-center gap-1">
-                <span>🗑️</span> Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  } else {
-    listEl.innerHTML = '';
-  }
-}
-
-/* ================= 9. RENDER TAMPILAN PESERTA DI HP ================= */
-function switchParticipantTab(tab) {
-  const isHand = (tab === 'hand');
-  $('pViewHand').classList.toggle('hidden', !isHand);
-  $('pViewScore').classList.toggle('hidden', isHand);
-
-  $('pTabHandBtn').classList.toggle('bg-white', isHand);
-  $('pTabHandBtn').classList.toggle('shadow-sm', isHand);
-  $('pTabHandBtn').classList.toggle('text-ink', isHand);
-  $('pTabHandBtn').classList.toggle('text-ink/60', !isHand);
-
-  $('pTabScoreBtn').classList.toggle('bg-white', !isHand);
-  $('pTabScoreBtn').classList.toggle('shadow-sm', !isHand);
-  $('pTabScoreBtn').classList.toggle('text-ink', !isHand);
-  $('pTabScoreBtn').classList.toggle('text-ink/60', isHand);
-}
-
-function renderParticipant() {
-  const me = participants.find(x => x.id === meId);
-  const st = !currentSession ? 'pErr' : me ? 'pCard' : 'pReg';
-
-  ['pLoad', 'pErr', 'pReg', 'pCard'].forEach(i => $(i).classList.toggle('hidden', i !== st));
-  if (currentSession) $('pCls').textContent = currentSession.title || 'Pelatihan Kelas';
-  if (st !== 'pCard') return;
-
-  const rList = getRankedList();
-  const myData = rList.find(x => x.id === meId) || me;
-
-  $('pName').textContent = myData.name;
-  $('pDiv').textContent = myData.division || '';
-  $('pPts').textContent = myData.total_points || 0;
-  $('pRank').textContent = `Peringkat ${myData.rank || 1} dari ${participants.length} peserta`;
-
-  // Cek apakah tangan peserta ini sedang terangkat
-  const myHandLog = pointLogs.find(l => l.participant_id === meId && l.category === 'hand_raise');
-  const isRaised = !!myHandLog;
-
-  $('handIdleState').classList.toggle('hidden', isRaised);
-  $('handRaisedState').classList.toggle('hidden', !isRaised);
-
-  if (isRaised) {
-    const queueIdx = handRaiseQueue.findIndex(l => l.participant_id === meId);
-    const pos = (queueIdx >= 0) ? (queueIdx + 1) : 1;
-    $('queuePositionBadge').textContent = `Antrean ke-#${pos} di Kelas`;
-  }
-
-  // 5 Teratas di HP
-  const topRows = rList.slice(0, 5);
-  if (!topRows.find(x => x.id === meId)) topRows.push(myData);
-
-  $('pTop').innerHTML = topRows.map(p => `
-    <li class="flex items-center gap-3 py-2.5 ${p.id === meId ? 'bg-sun/20 -mx-2 px-2 rounded-xl font-bold' : ''}">
-      <span class="w-6 text-right font-display font-bold ${p.rank === 1 ? 'text-sun' : 'text-ink/40'}">${p.rank}</span>
-      <span class="flex-1 truncate text-sm text-ink">${esc(p.name)}${p.id === meId ? ' (Anda)' : ''}</span>
-      <span class="font-display font-extrabold text-sm tabular-nums text-sky">${p.total_points || 0} Pts</span>
-    </li>
-  `).join('');
-
-  // Riwayat Poin yang diterima peserta ini
-  const myPointLogs = pointLogs.filter(l => l.participant_id === meId && l.category !== 'hand_raise');
-  $('myPointHistoryList').innerHTML = myPointLogs.length ? myPointLogs.map(l => `
-    <div class="flex items-center justify-between py-2 border-b border-ink/5 text-xs">
-      <div>
-        <span class="font-bold text-ink">${esc(l.description || CATS[l.category]?.l || 'Partisipasi')}</span>
-        <p class="text-[10px] text-ink/40">${fmt(l.created_at)}</p>
-      </div>
-      <span class="font-display font-bold text-mint">+${l.points} Poin</span>
-    </div>
-  `).join('') : '<p class="text-xs text-ink/40 py-2">Belum ada catatan poin partisipasi.</p>';
-}
-
-const render = () => PMODE ? renderParticipant() : renderInstructor();
-
-/* ================= 10. EKSPOR CSV ================= */
-async function exportCSV(targetCode = code) {
-  if (!targetCode) return toast('Pilih sesi yang ingin diekspor');
-
-  let ses = allSessions.find(s => s.code === targetCode) || currentSession;
-  if (!ses) {
-    const { data } = await db.from('quiz_sessions').select('*').eq('code', targetCode).maybeSingle();
-    ses = data;
-  }
-  const sesTitle = (ses && ses.title) || targetCode;
-
-  const { data: pList } = await db.from('quiz_participants').select('*').eq('session_code', targetCode).order('total_points', { ascending: false });
-  const pRows = pList || [];
-
-  let r = 0;
-  pRows.forEach((p, i) => {
-    if (!i || p.total_points !== pRows[i-1].total_points) r = i + 1;
-    p.rank = r;
-  });
-
-  const { data: lList } = await db.from('quiz_point_logs').select('*').eq('session_code', targetCode).order('created_at', { ascending: false });
-  const lRows = (lList || []).filter(l => l.category !== 'hand_raise');
-
-  const cell = v => /[;"\n]/.test(v = String(v)) ? '"' + v.replace(/"/g, '""') + '"' : v;
-  const rows = [
-    ['Kelas / Pelatihan', sesTitle, 'Kode Sesi', targetCode], [],
-    ['Peringkat', 'Nama Peserta', 'Divisi', 'Total Poin'],
-    ...pRows.map(p => [p.rank, p.name, p.division || '', p.total_points || 0]),
-    [],
-    ['Riwayat Partisipasi & Tanya Jawab'],
-    ['Waktu', 'Nama Peserta', 'Keterangan / Kategori', 'Poin'],
-    ...lRows.map(l => {
-      const p = pRows.find(x => x.id === l.participant_id) || {};
-      return [new Date(l.created_at).toLocaleString('id-ID'), p.name || 'Peserta', l.description || l.category, l.points];
-    })
-  ];
-
-  const csv = '\uFEFFsep=;\n' + rows.map(x => x.map(cell).join(';')).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const safeName = sesTitle.replace(/[^a-zA-Z0-9_-]/g, '_');
-  a.download = `partisipasi-${safeName}-${targetCode}-${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast(`CSV untuk "${sesTitle}" berhasil diunduh!`);
-}
-
-function exportCurrentCSV() {
-  if (currentSession) exportCSV(currentSession.code);
-}
-
-/* ================= 11. EVENT LISTENERS ================= */
-$('q').addEventListener('input', () => renderCards());
-
-$('sessionNameInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') submitNewSession();
-  if (e.key === 'Escape') closeModal();
-});
-
-// Start App
-setupRealtime();
-loadAllData();
-</script>
-</body>
-</html>
+  const seen = new Set();
+  allRows.forEach(r => {
+    if (r.category === 'register') {
+      const key = r.session_code + '||' + r.participant_name;
+      if (!seen.has(key)) {
+        seen.add(key);
+        sessionParticipantCounts[r.session_code] = (sessionParticipantCounts[r.session_code
